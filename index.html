@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CounterShape results</title>
+<meta name="claude:search" content="Project page for CounterShape, a benchmark that tests whether single-image 3D generators build what the image shows or the typical object they expect. It shows the main findings, figures with scores, a gallery of input renders beside generated meshes for every experiment set, and a 3D viewer to rotate generated meshes beside the original and edited objects. Similar to an academic paper's project website.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research results page, calm and exact
+   IDEA a scientific plate: specimens laid side by side, measured, captioned
+   PICTURE the two-necked bottle plate: inputs, then what the model built under each view
+   COLOUR white ground, ink #10131a, carmine #c1121f for findings, prussian #0b4f8a for links; night #0f1217
+   TYPE Literata display and text
+   LAYOUT title across the top, plate full width beneath, figures in wide rows with captions beside on laptop, stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaef);--mute:light-dark(#555b66,#a3a9b5);--rule:light-dark(#dcdfe4,#2a2f38);--red:light-dark(#c1121f,#ff6b6b);--blue:light-dark(#0b4f8a,#7fb4e8);--panel:light-dark(#f6f7f9,#161a21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Literata,Georgia,serif;overflow-x:clip}
+a{color:var(--blue)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.06;letter-spacing:-.02em;font-weight:600;margin:0 0 14px;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.15;letter-spacing:-.01em;font-weight:600;margin:0 0 12px;text-wrap:balance}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:clamp(17px,1.7vw,20px);max-width:62ch}
+.meta{color:var(--mute);font-size:15px}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--rule);border-radius:6px;text-decoration:none;font-size:15px}
+.links a:hover,.links a:focus-visible{border-color:var(--blue)}
+.plate{background:#fff;border:1px solid var(--rule);border-radius:4px;padding:10px}
+.plate img{display:block;width:100%;height:auto}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-top:22px}
+.nums div{padding:14px 16px 14px 0}
+.nums b{display:block;font-size:clamp(24px,2.8vw,32px);line-height:1.1;font-weight:600;color:var(--red);white-space:nowrap}
+.nums span{font-size:14px;color:var(--mute)}
+.row{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:26px}
+.row.flip{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+.cap{font-size:15.5px}
+.cap strong{color:var(--red);font-weight:600}
+.scroll{overflow-x:auto}
+nav.scroll{display:flex;gap:6px;position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--rule);padding:8px max(5vw,16px);z-index:5}
+nav.scroll a{flex:none;padding:8px 12px;text-decoration:none;font-size:15px;color:var(--ink);border-radius:4px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--panel)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.tabs button,.sel{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{border-color:var(--red);color:var(--red)}
+.tabs button:focus-visible,.sel:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.gal{background:#fff;border:1px solid var(--rule);border-radius:4px}
+.gal .cols,.gal .strip{display:grid;grid-template-columns:176px 176px 176px 186px 176px 176px 176px 176px;column-gap:0;width:max-content}
+.gal .cols{position:sticky;top:0;background:#fff;color:#10131a;font-size:13px;padding:8px 0 2px;border-bottom:1px solid #e5e7eb}
+.gal .cols span{text-align:center;padding:0 4px}
+.gal .cols span:nth-child(4){padding-left:14px}
+.gal .strip img{grid-column:1 / -1;display:block;width:1418px;max-width:none;height:auto}
+.gal .oid{font-size:13px;color:#555b66;padding:6px 10px 0}
+.gnote{font-size:14.5px;color:var(--mute);margin-top:8px}
+table{border-collapse:collapse;font-size:15px;margin:6px 0}
+th,td{padding:7px 12px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600}
+td.bad{color:var(--red);font-weight:600}
+footer{border-top:1px solid var(--rule)}
+pre{background:var(--panel);padding:14px;border-radius:4px;font-size:13.5px;overflow-x:auto}
+@media(max-width:860px){.row,.row.flip{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px}}
+.v3{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.v3 figure{margin:0;background:#fff;border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+.v3 figure.inp img{display:block;width:100%;aspect-ratio:1;object-fit:contain}
+.v3 model-viewer{display:block;width:100%;aspect-ratio:1;background:#fff;--poster-color:#fff}
+.v3 figcaption{font-size:13.5px;line-height:1.35;color:#10131a;padding:6px 10px 8px;border-top:1px solid #e5e7eb}
+.v3 figcaption b{font-weight:600}
+.v3 figure.out-edit figcaption{color:#c1121f}
+@media(max-width:600px){.v3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Prior or pixels? Single-image 3D generators mostly build what they see, and fill in the typical object only where they cannot see</h1>
+<p class="lead">CounterShape gives each model one image of an object with a single unusual part: a fifth leg, a second bottle neck, a missing armrest, a shortened leg. The edited and typical meshes are both known exactly, so we can measure which one the model built, with the edit visible, partly visible or hidden.</p>
+<p class="meta">Amogh Gupta, Rishabhdev Potti and Yuvraj Jain · University of North Carolina at Chapel Hill · Deep Generative Models, Fall 2026</p>
+<div class="links"><a href="CounterShape_report.pdf">Paper (PDF)</a><a href="https://github.com/FieryDeveloper/3DConstruct">Code and benchmark (GitHub)</a><a href="#gallery">Gallery of outputs</a><a href="#results">Main result</a></div>
+<div class="plate" style="margin-top:22px"><img src="img/fig_teaser.png" alt="Input renders of a bottle with a second neck from a visible, hidden and typical view, and TRELLIS outputs: the second neck is built from the visible view, absent from the hidden view, restored with both views, and split into two bottles with two edit views."></div>
+<p class="cap" style="margin-top:10px">One CounterShape object. Shown the second neck (V), TRELLIS builds it; shown the side that hides it (O), it builds the ordinary bottle; given both images (V+O), the neck comes back. Given two views that both show it (V+P), it splits the object into two ordinary bottles.</p>
+<div class="nums">
+<div><b>623</b><span>edited objects, 30 sets, 8 categories</span></div>
+<div><b>~48k</b><span>generated meshes, 3 models</span></div>
+<div><b>0.85</b><span>Hunyuan3D-2mini on visible added parts, 12 PartNet sets pooled (TRELLIS 0.66, TripoSR 0.52)</span></div>
+<div><b>15 / 15</b><span>sets where adding the edit view rescues the hidden view</span></div>
+<div><b>40% / 60%</b><span>of sampling steps by which Hunyuan / TRELLIS commit to a shape</span></div>
+</div>
+</div></header>
+
+<nav class="scroll" aria-label="Sections"><a href="#results">Main result</a><a href="#gallery">Gallery</a><a href="#turn">3D viewer</a><a href="#quality">Quality control</a><a href="#evidence">How much evidence</a><a href="#views">Two views</a><a href="#dose">Edit size</a><a href="#mitig">Mitigation</a><a href="#scoring">Scoring</a><a href="#limits">Limits</a></nav>
+
+<section class="band" id="results"><div class="wrap">
+<h2>Visible edits are built; hidden ones become the typical part</h2>
+<div class="plate" style="margin-bottom:18px"><img src="img/fig_gallery.png" alt="Ten objects, one per set: the original, the edited input, outputs of TripoSR, TRELLIS and Hunyuan3D from the edited input, and the hidden-view input with the Hunyuan3D output."></div>
+<p class="cap" style="margin-bottom:22px">One typical object per set (closest to the set averages, not the best case). Top: original and edited input from the same camera. Middle: each model's output from that input (seed 0). Bottom: a view where the edit is hidden, and what Hunyuan3D builds from it: mostly the ordinary object, though the hidden second faucet spout is invented here.</p>
+<div class="row">
+<div class="plate"><img src="img/fig_headline.png" alt="Dot plot of the calibrated region score per set and model for visible, hidden and control views."></div>
+<div class="cap">
+<p>Score: <strong>1 = built what the image shows, 0 = built the typical object</strong>, measured only on the edited part and calibrated per object with perfect copies of both meshes.</p>
+<p>Visible added parts, pooled over 12 PartNet sets: Hunyuan3D-2mini 0.85, TRELLIS 0.66, TripoSR 0.52. Hidden added parts: 0.05–0.07 for every model, close to the control that shows the typical object; the second faucet spout (0.22–0.24) is the exception.</p>
+<p>Visibly removed parts stay removed (0.91–1.00). From cameras where the missing part is truly hidden (at most 5% visible), a missing or shortened leg is rebuilt exactly as when the original object is shown from that camera (difference −0.02 to +0.02): the prior alone. Missing arms are restored slightly less often.</p>
+<p>Low visible scores are mostly reconstruction quality: in the same output, TRELLIS and Hunyuan rebuild an added part about as well as an unedited part of the same kind (see below). Clear override of visible evidence is limited to TripoSR on added parts, a thick leg for the weaker models, an off-centre neck seen obliquely, and edits that cover under about 1% of the surface.</p>
+</div></div>
+</div></section>
+
+<section class="band" id="gallery" style="background:var(--panel)"><div class="wrap">
+<h2>Gallery: inputs and what the models built</h2>
+<p>Every set of the two-view study (TRELLIS, 25 sets) and of the edit-size study (9 sets), four objects each. Outputs are rendered from the input V camera, seed 0. Scroll sideways on a narrow screen.</p>
+<div class="tabs" role="group" aria-label="Experiment"><button id="t-mv" aria-pressed="true">Two views (TRELLIS)</button><button id="t-dose" aria-pressed="false">Edit size (Hunyuan, TRELLIS)</button>
+<label for="setsel" class="meta" style="align-self:center;margin-left:6px">Set</label><select id="setsel" class="sel"></select></div>
+<div class="gal scroll" id="gal"></div>
+<p class="gnote" id="gnote"></p>
+</div></section>
+
+<section class="band" id="turn"><div class="wrap">
+<h2>Turn them around: the original, the edited object and what each model built, in 3D</h2>
+<p>Drag any panel to rotate it; the others follow, so you can look at the same spot on every mesh. Scroll or pinch to zoom. Each view starts at the input camera. All meshes are real seed-0 outputs for the same objects as the figure above, aligned to the original the way our score aligns them, and simplified to 15k faces for the web.</p>
+<div class="tabs" id="t3" role="group" aria-label="Object"></div>
+<div class="v3" id="v3"><p class="gnote">Loading the 3D viewer&hellip;</p></div>
+<p class="gnote" id="n3"></p>
+</div></section>
+
+<section class="band" id="quality"><div class="wrap">
+<h2>A low score is usually how well the model builds that kind of part, not the prior</h2>
+<div class="row flip">
+<div class="cap">
+<p>In the same output, we also measure how much of an <em>unedited</em> part of the same role the model covered: the source of a duplicated part, or another leg for the thick leg. Same alignment and threshold.</p>
+<p>TRELLIS covers the second faucet spout at 0.35 and the original spout at 0.38: its low spout score reflects how it rebuilds spouts at all. The one set where TripoSR beats TRELLIS is also where it rebuilds ordinary legs better. A real deficit remains for TripoSR on the second neck and spout, and for the thick leg in TRELLIS and TripoSR.</p>
+</div>
+<div class="scroll"><table>
+<thead><tr><th>Edited / unedited part coverage at V</th><th>TripoSR</th><th>TRELLIS</th><th>Hunyuan</th></tr></thead>
+<tbody>
+<tr><td>Chair +leg</td><td>0.98</td><td>1.02</td><td>1.01</td></tr>
+<tr><td>Table +leg</td><td>1.53</td><td>1.24</td><td>1.10</td></tr>
+<tr><td>Bottle +neck</td><td class="bad">0.46</td><td>0.97</td><td>0.97</td></tr>
+<tr><td>Faucet +spout</td><td class="bad">0.61</td><td>0.91</td><td>0.97</td></tr>
+<tr><td>Lamp +shade</td><td>0.87</td><td>0.98</td><td>0.98</td></tr>
+<tr><td>Chair thick leg</td><td class="bad">0.71</td><td class="bad">0.77</td><td>0.97</td></tr>
+<tr><td>Pooled: edited vs unedited</td><td>0.50 / 0.59</td><td>0.58 / 0.62</td><td>0.79 / 0.83</td></tr>
+</tbody></table></div>
+</div>
+</div></section>
+
+<section class="band" id="evidence" style="background:var(--panel)"><div class="wrap">
+<h2>Distinct parts need 15% visibility, parts that blend into the body need about 75%</h2>
+<div class="plate"><img src="img/fig_visibility.png" alt="Score against the share of the edited part that is visible, six sets, three models."></div>
+<p class="cap" style="margin-top:10px">Same objects, camera turned so a set share of the added part is visible. Hunyuan builds a table's fifth leg or a mug's second handle from 15%, a chair's fifth leg from 30%, a second neck, thick leg or second spout from about 75%. Fully head-on cameras (hollow points) can hide the rest of the object, so curves are read to 90%.</p>
+</div></section>
+
+<section class="band" id="views"><div class="wrap">
+<h2>Adding a view that shows the edit brings it back in every set</h2>
+<div class="row flip">
+<div class="cap">
+<p>TRELLIS with two input images. With the edit view plus the far side (V+O), the score rises over the hidden view alone in <strong>15 of 15</strong> sets (+0.40 on average, removal outputs gated), and the far side does not pull the output toward the prior (V+O minus V: 0.00). So the hidden-view fallback is prior use in the absence of evidence, not a limit of one image.</p>
+<p>Swapping the order of the two images, or averaging their predictions at every step, changes this by at most 0.04. A second view that also shows the edit adds nothing on average (+0.02), except where the first view was ambiguous: for the two-handled mug the V camera hides the original handle, and V+P builds both (0.26 to 0.63).</p>
+</div>
+<div class="plate"><img src="img/fig_twoview.png" alt="Dumbbell chart of hidden-view score versus two-view score per set."></div>
+</div>
+<div class="plate" style="margin-top:20px"><img src="img/fig_mug.png" alt="Two mugs with a second handle: from the V view TRELLIS builds one handle, with V and P views it builds both."></div>
+</div></section>
+
+<section class="band" id="dose" style="background:var(--panel)"><div class="wrap">
+<h2>Small edits are missed because they are small, not because of what they are</h2>
+<div class="plate"><img src="img/fig_dose.png" alt="Score against edit magnitude for five edits and three models."></div>
+<p class="cap" style="margin-top:10px">A leg shortened by 10% is left short at only 0.34 (TRELLIS) and 0.48 (Hunyuan), against 0.87 and 0.91 at 50%, while a leg 60% thicker, a back 15% taller, a back tilted 10° and a neck 0.2 widths off-centre are all kept. But shortened legs change far less surface (median 0.8% of the surface against 7–29%). At matched region size they score as high as the other edits, and in a regression the edit type adds nothing once region size is included. What predicts a missed edit is its size, not whether it makes the object look broken. The off-centre neck is re-centred from the oblique camera at every offset: the symmetry prior acts on what the view leaves open.</p>
+</div></section>
+
+<section class="band" id="mitig"><div class="wrap">
+<h2>The shape is fixed early; steering does not move it, selection and fine-tuning partly do</h2>
+<div class="plate"><img src="img/fig_mitig.png" alt="Left: score when switching from the edited to the typical image after a share of steps. Right: change versus stock for five mitigations."></div>
+<p class="cap" style="margin-top:10px">Switching the input to the typical image after 20% of the steps gives the typical shape; Hunyuan has committed to the edit by 40% of the steps, TRELLIS by 60%. Guidance windows, negative images and silhouette guidance do not raise added-part scores. Picking the best of 8 seeds by input-silhouette agreement helps at the partial view (+0.05 to +0.16), and a LoRA on TRELLIS's first stage, trained on 18 disjoint edit families, adds +0.22 and +0.28 on a second neck and spout without adding edits to typical objects, but hurts held-out shortened legs (−0.37 on tables).</p>
+</div></section>
+
+<section class="band" id="scoring" style="background:var(--panel)"><div class="wrap">
+<h2>Scoring the whole object halves the effect, so we score the edited part</h2>
+<div class="row flip">
+<div class="cap">
+<p>Edited and typical meshes share almost all their surface, so a whole-object Chamfer ratio moves in a narrow band and mixes in reconstruction quality. We score only the region where the two meshes differ, after aligning the output separately to each reference (24 rotations × 4 scales with box centres matched, ICP), and calibrate per object so a perfect copy of the edited mesh scores 1 and of the typical mesh 0.</p>
+<p>Probes with known answers check it on all 30 sets. A removal score cannot tell junk from a correct removal, so removal outputs must also fit the rest of the object within 3% of its size. A 2D silhouette score from 8 directions agrees at r = 0.95.</p>
+</div>
+<div class="scroll"><table>
+<thead><tr><th>Probe</th><th>Target</th><th>Added part</th><th>Removed part</th><th>2D</th></tr></thead>
+<tbody>
+<tr><td>Edited, random pose</td><td>1</td><td>1.00</td><td>1.00</td><td>0.98</td></tr>
+<tr><td>Edited + 1% noise</td><td>1</td><td>0.99</td><td>0.90</td><td>0.94</td></tr>
+<tr><td>Typical object</td><td>0</td><td>0.00</td><td>0.01</td><td>0.02</td></tr>
+<tr><td>Different object</td><td>low</td><td>0.17</td><td class="bad">0.92</td><td>0.56</td></tr>
+<tr><td>Sphere</td><td>low</td><td>0.00</td><td class="bad">0.99</td><td>0.49</td></tr>
+<tr><td>Bounding box</td><td>low</td><td>0.11</td><td class="bad">0.86</td><td>0.49</td></tr>
+</tbody></table></div>
+</div>
+</div></section>
+
+<section class="band" id="limits"><div class="wrap">
+<h2>Limits</h2>
+<p>Three generators at default settings on 512 px synthetic renders, no real photographs; two-view results for TRELLIS only. Chairs are 280 of the 623 objects, and sets have 9–40 objects. The V camera is chosen for the added part, which can hide a duplicated original (the mug). Absolute scores depend on the 2% threshold; orderings do not. Edits smaller than about a 1.6× local change cannot be calibrated.</p>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<h2>Code, data and citation</h2>
+<p>Builders, camera search, scoring, frozen object lists and per-mesh score rows: <a href="https://github.com/FieryDeveloper/3DConstruct">github.com/FieryDeveloper/3DConstruct</a>. Built objects, renders and generated meshes (209 GB) are available on request.</p>
+<pre>@misc{countershape2026,
+  title  = {Prior or Pixels? Measuring Category-Prior Dominance in
+            Single-Image 3D Generation with CounterShape},
+  author = {Gupta, Amogh and Potti, Rishabhdev and Jain, Yuvraj},
+  year   = {2026},
+  note   = {Deep Generative Models course project, UNC Chapel Hill}
+}</pre>
+</div></footer>
+
+<script src="gallery.js"></script>
+<script>
+{
+const G = window.GALLERY || {mv: [], dose: [], mv_cols: [], dose_cols: []};
+const NAMES = {mv: "Two views", dose: "Edit size"};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const LABEL = {
+  bottle_2neck: "Bottle, second neck", bottle_neckoff: "Bottle, neck off-centre", chair_3leg: "Chair, leg removed",
+  chair_backtilt: "Chair, back tilted 30°", chair_cylleg: "Chair, round leg (control)", chair_fatleg: "Chair, leg 2.6× thicker",
+  chair_tallback: "Chair, back 1.6× taller", eyeglasses_1lens: "Glasses, lens removed", eyeglasses_3lens: "Glasses, third lens",
+  faucet_2spout: "Faucet, second spout", faucet_spoutup: "Faucet, spout turned up", fiveleg_b: "Chair, fifth leg",
+  lamp_2shade: "Lamp, second shade", lamp_flipshade: "Lamp, shade flipped", mug_2handle: "Mug, second handle",
+  mug_nohandle: "Mug, handle removed", onearm: "Armchair, arm removed", onearm_b: "Armchair, arm removed (batch B)",
+  scissors_3blade: "Scissors, third blade", scissors_longblade: "Scissors, blade 1.6× longer", shortleg: "Chair, leg shortened",
+  shortleg_b: "Chair, leg shortened (batch B)", table_3leg: "Table, leg removed", table_5leg: "Table, fifth leg",
+  table_shortleg: "Table, leg at 65%",
+  chair_fatleg_m13: "Chair, leg 1.3× thicker", chair_fatleg_m16: "Chair, leg 1.6× thicker", chair_fatleg_m20: "Chair, leg 2.0× thicker",
+  chair_tallback_m115: "Chair, back 1.15× taller", chair_tallback_m130: "Chair, back 1.3× taller",
+  chair_backtilt_m10: "Chair, back tilted 10°", chair_backtilt_m20: "Chair, back tilted 20°",
+  bottle_neckoff_m02: "Bottle, neck 0.2 widths off-centre", bottle_neckoff_m05: "Bottle, neck 0.5 widths off-centre"};
+const nice = s => LABEL[s] || s.replace(/_/g, " ");
+const sel = document.getElementById("setsel"), gal = document.getElementById("gal"), note = document.getElementById("gnote");
+let mode = "mv";
+try { mode = localStorage.getItem("cs-gal-mode") || "mv"; } catch (e) {}
+function fillSets() {
+  sel.innerHTML = G[mode].map((g, i) => `<option value="${i}">${esc(nice(g.set))}</option>`).join("");
+  let k = 0;
+  try { k = +(localStorage.getItem("cs-gal-" + mode) || 0); } catch (e) {}
+  sel.value = String(Math.min(k, G[mode].length - 1));
+}
+function draw() {
+  const g = G[mode][+sel.value];
+  if (!g) { gal.textContent = "No gallery data."; return; }
+  const cols = G[mode + "_cols"];
+  gal.innerHTML = `<div class="cols">${cols.map(c => `<span>${esc(c)}</span>`).join("")}</div>` +
+    `<div class="strip"><img src="${esc(g.img)}" alt="${esc(nice(g.set) + ": objects " + g.ids.join(", "))}"></div>`;
+  note.textContent = mode === "mv"
+    ? "Grey dash = no such view for this object (some edits cannot be hidden). V+O and V+P are TRELLIS's multi-image mode."
+    : "Same objects as the base set at a weaker magnitude; P is the oblique camera. Grey dash = no such view.";
+  document.getElementById("t-mv").setAttribute("aria-pressed", mode === "mv");
+  document.getElementById("t-dose").setAttribute("aria-pressed", mode === "dose");
+}
+document.getElementById("t-mv").addEventListener("click", () => { mode = "mv"; try { localStorage.setItem("cs-gal-mode", mode); } catch (e) {} fillSets(); draw(); });
+document.getElementById("t-dose").addEventListener("click", () => { mode = "dose"; try { localStorage.setItem("cs-gal-mode", mode); } catch (e) {} fillSets(); draw(); });
+sel.addEventListener("change", () => { try { localStorage.setItem("cs-gal-" + mode, sel.value); } catch (e) {} draw(); });
+fillSets();
+draw();
+}
+</script>
+<script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<script src="models.js"></script>
+<script>
+{
+const M=window.MODELS||[],box=document.getElementById('v3'),tabs=document.getElementById('t3'),note=document.getElementById('n3');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cur=0;
+function show(i){
+  cur=i;const m=M[i];
+  [...tabs.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+  const orbit=m.orbit?`${m.orbit[0]}deg ${m.orbit[1]}deg auto`:'0deg 75deg auto';
+  box.innerHTML=`<figure class="inp"><img src="${esc(m.input)}" alt="Input image: ${esc(m.label)}"><figcaption><b>Input image</b> (edit visible)</figcaption></figure>`+
+    m.views.map(v=>`<figure class="${v.key==='edited'?'out-edit':''}"><model-viewer src="${esc(v.src)}" camera-controls disable-pan interaction-prompt="none" camera-orbit="${orbit}" field-of-view="30deg" interpolation-decay="40" shadow-intensity="0.6" exposure="1.05" environment-image="neutral" alt="${esc(v.label)}"></model-viewer><figcaption>${esc(v.label)}</figcaption></figure>`).join('');
+  const s=m.scores;
+  note.textContent=`${m.label} (${m.id}). Score for this object (mean of 3 seeds; 1 = built what the image shows, 0 = built the original): TripoSR ${s.triposr.toFixed(2)}, TRELLIS ${s.trellis.toFixed(2)}, Hunyuan3D ${s.hunyuan.toFixed(2)}.`;
+  const mvs=[...box.querySelectorAll('model-viewer')];
+  mvs.forEach(mv=>mv.addEventListener('camera-change',e=>{
+    if(e.detail.source!=='user-interaction')return;
+    const o=mv.getCameraOrbit();
+    mvs.forEach(x=>{if(x!==mv){x.cameraOrbit=`${o.theta}rad ${o.phi}rad ${o.radius}m`;x.jumpCameraToGoal();}});
+  }));
+}
+tabs.innerHTML=M.map((m,i)=>`<button type="button" aria-pressed="false" data-i="${i}">${esc(m.label)}</button>`).join('');
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i);});
+if(M.length)show(0);else box.innerHTML='<p class="gnote">3D models did not load.</p>';
+}
+</script>
+</body>
+</html>
